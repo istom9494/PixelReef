@@ -5,7 +5,7 @@
 ; 本文件含中文，必须保存为带 BOM 的 UTF-8。
 
 #define AppName "PixelReef"
-#define AppVersion "1.2.0"
+#define AppVersion "1.2.1"
 #define AppExe "PixelReef.exe"
 
 [Setup]

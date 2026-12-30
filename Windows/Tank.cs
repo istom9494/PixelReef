@@ -1180,27 +1180,34 @@ if(hidden){int x=mouse.X/3-5,y=mouse.Y/3-7;B(x,y,11,13,0x422747);B(x+1,y+2,9,10,
  }
  WallView wall;bool shown;ToolStripMenuItem option;
   sealed class Air:Form{
-  Tank t;IntPtr list;long next;bool pending;
+  Tank t;IntPtr list;long next;bool pending,inList;
   [System.Runtime.InteropServices.DllImport("user32.dll")]static extern IntPtr FindWindowEx(IntPtr p,IntPtr a,string c,string n);
   [System.Runtime.InteropServices.DllImport("user32.dll")]static extern IntPtr GetWindow(IntPtr h,int i);
   [System.Runtime.InteropServices.DllImport("user32.dll")]static extern IntPtr SetParent(IntPtr h,IntPtr p);
   [System.Runtime.InteropServices.DllImport("user32.dll")]static extern IntPtr GetParent(IntPtr h);
   [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool ScreenToClient(IntPtr h,ref Point p);
   [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool SetWindowPos(IntPtr h,IntPtr a,int x,int y,int w,int b,int flags);
+  [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool IsWindowVisible(IntPtr h);
 
-  public Air(Tank owner){t=owner;ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;BackColor=Color.Black;Cursor=Cursors.Default;} public bool Start(){
-   IntPtr z=IntPtr.Zero;for(var h=GetWindow(t.wall.parent,0);h!=z;h=GetWindow(h,2)){var v=FindWindowEx(h,z,"SHELLDLL_DefView",null);if(v==z)continue;list=FindWindowEx(v,z,"SysListView32",null);if(list!=z)break;}
-   var rect=Screen.PrimaryScreen.Bounds;Point pos=rect.Location;if(list==z||!ScreenToClient(list,ref pos))return false;
+  public Air(Tank owner){t=owner;ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;BackColor=Color.Black;Cursor=Cursors.Default;}
+  // The desktop icon list, while it is showing: Explorer hides it when "show desktop icons" is off.
+  IntPtr IconList(){IntPtr z=IntPtr.Zero;for(var h=GetWindow(t.wall.parent,0);h!=z;h=GetWindow(h,2)){var v=FindWindowEx(h,z,"SHELLDLL_DefView",null);if(v==z)continue;var l=FindWindowEx(v,z,"SysListView32",null);if(l!=z&&IsWindowVisible(l))return l;}return z;}
+  // Inside the icon list the strip is a sibling of the icons; without icons it lives on the wallpaper's own desktop layer.
+  public bool Start(){
+   list=IconList();inList=list!=IntPtr.Zero;IntPtr parent=inList?list:t.wall.parent;
+   var rect=Screen.PrimaryScreen.Bounds;Point pos=rect.Location;if(parent==IntPtr.Zero||!ScreenToClient(parent,ref pos))return false;
    ClientSize=new Size(rect.Width,(rect.Height*8+103)/104);var hwnd=Handle;
-   SetWindowLong(hwnd,-16,(GetWindowLong(hwnd,-16)&0x7fffffff)|0x40000000);SetParent(hwnd,list);if(GetParent(hwnd)!=list)return false;
+   SetWindowLong(hwnd,-16,(GetWindowLong(hwnd,-16)&0x7fffffff)|0x40000000);SetParent(hwnd,parent);if(GetParent(hwnd)!=parent)return false;
    SetWindowLong(hwnd,-20,GetWindowLong(hwnd,-20)|0x8080000);
-   if(!SetLayeredWindowAttributes(hwnd,0,1,2)||!SetWindowPos(hwnd,z,pos.X,pos.Y,Width,Height,0x30))return false;
-   UpdateArea();return true;
+   if(!SetLayeredWindowAttributes(hwnd,0,1,2))return false;
+   return SetWindowPos(hwnd,inList?IntPtr.Zero:t.wall.Handle,pos.X,pos.Y,Width,Height,0x30);
   }
   public void UpdateArea(){
    if(!IsHandleCreated)return;
+   if((IconList()!=IntPtr.Zero)!=inList){if(!Start()){if(next!=0)SetWindowPos(Handle,IntPtr.Zero,0,0,0,0,151);next=0;return;}UpdateArea();return;}
    if(!t.shown||t.dead){if(next!=0)SetWindowPos(Handle,IntPtr.Zero,0,0,0,0,151);next=0;return;}
    long now=DateTime.UtcNow.Ticks;if(now<next)return;next=now+TimeSpan.TicksPerSecond;
+   if(!inList){Region=null;SetWindowPos(Handle,IntPtr.Zero,0,0,0,0,87);return;}
       if(pending)return;
    pending=true;IntPtr desktopList=list;
    System.Threading.ThreadPool.QueueUserWorkItem(delegate{
@@ -1219,7 +1226,7 @@ if(hidden){int x=mouse.X/3-5,y=mouse.Y/3-7;B(x,y,11,13,0x422747);B(x+1,y+2,9,10,
     }));}catch(InvalidOperationException){}
    });
   }bool Above(Point p){int x=Math.Max(4,(p.X*164/Width-4)/3*3+4);return ClientRectangle.Contains(p)&&p.Y*104<(7+(int)Math.Round(Math.Sin(x*.25+t.t*.09)))*t.wall.Height;}
-  protected override void OnMouseDown(MouseEventArgs e){if(e.Button==MouseButtons.Left&&t.shown&&!t.dead&&Above(e.Location)&&Region!=null&&Region.IsVisible(e.Location)){t.Drop(e.X*164/Width);for(int i=Math.Max(0,t.food.Count-9);i<t.food.Count;i++)t.food[i].y=e.Y*104.0/t.wall.Height+t.rng.NextDouble();}}
+  protected override void OnMouseDown(MouseEventArgs e){if(e.Button==MouseButtons.Left&&t.shown&&!t.dead&&Above(e.Location)&&(Region==null||Region.IsVisible(e.Location))){t.Drop(e.X*164/Width);for(int i=Math.Max(0,t.food.Count-9);i<t.food.Count;i++)t.food[i].y=e.Y*104.0/t.wall.Height+t.rng.NextDouble();}}
   protected override void WndProc(ref Message m){if(m.Msg==33){m.Result=new IntPtr(3);return;}if(m.Msg==132&&t!=null&&t.wall!=null&&!Above(PointToClient(new Point((short)(m.LParam.ToInt64()&65535),(short)((m.LParam.ToInt64()>>16)&65535))))){m.Result=new IntPtr(-1);return;}base.WndProc(ref m);}
  }
  Air air;
