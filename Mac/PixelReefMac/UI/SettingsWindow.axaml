@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PixelReef.SettingsWindow"
+        Title="PixelReef  /  设置"
+        Classes="prefs"
+        Width="980" Height="680" MinWidth="680" MinHeight="460"
+        WindowStartupLocation="CenterScreen"
+        Background="#EFF6F7">
+  <DockPanel>
+    <Border DockPanel.Dock="Left" Width="162" Background="#12344A">
+      <Grid RowDefinitions="Auto,*" Margin="10,24,10,14">
+        <StackPanel>
+          <TextBlock Text="PixelReef" Foreground="#86EAD6" FontSize="23" FontWeight="Bold" Margin="10,0,0,26" />
+          <StackPanel x:Name="tabs" Spacing="6" />
+        </StackPanel>
+        <Button Grid.Row="1" x:Name="exit" Content="退出 PixelReef" Classes="tab" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+      </Grid>
+    </Border>
+    <Panel x:Name="pages" Margin="26,20,18,16" />
+  </DockPanel>
+</Window>

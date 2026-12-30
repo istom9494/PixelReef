@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:PixelReef"
+        x:Class="PixelReef.TankWindow"
+        Title="PixelReef"
+        SystemDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        CanResize="False"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        Width="492" Height="312"
+        Focusable="False">
+  <local:TankView x:Name="view" />
+</Window>

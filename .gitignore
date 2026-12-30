@@ -1,0 +1,17 @@
+# Windows build outputs and the player's save files (they live next to the exe)
+Windows/PixelReef.exe
+Windows/dist/
+Windows/installer/stage/
+Windows/*.txt
+
+# macOS build outputs
+Mac/PixelReefMac/bin/
+Mac/PixelReefMac/obj/
+Mac/publish/
+Mac/package/
+Mac/dist/
+Mac/tools/node_modules/
+
+.vs/
+*.user
+*.suo
